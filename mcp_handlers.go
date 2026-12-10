@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/sirupsen/logrus"
 	"github.com/xpzouying/xiaohongshu-mcp/cookies"
@@ -665,6 +666,30 @@ func (s *AppServer) handlePostComment(ctx context.Context, args map[string]inter
 			Text: resultText,
 		}},
 	}
+}
+
+// handleDeleteComment 处理删除评论
+func (s *AppServer) handleDeleteComment(ctx context.Context, args DeleteCommentArgs) *MCPToolResult {
+	logrus.Infof("MCP: 删除评论 - Feed ID: %s, Comment ID: %s", args.FeedID, args.CommentID)
+
+	text, failed := "评论已删除: "+args.CommentID, false
+	if args.FeedID == "" || args.XsecToken == "" || !isCommentID(args.CommentID) {
+		text, failed = "删除评论失败: 需要 feed_id、xsec_token 和 comment_id", true
+	} else if err := s.xiaohongshuService.DeleteComment(ctx, args.FeedID, args.XsecToken, args.CommentID); err != nil {
+		text, failed = "删除评论失败: "+err.Error(), true
+	}
+
+	return &MCPToolResult{
+		Content: []MCPContent{{Type: "text", Text: text}},
+		IsError: failed,
+	}
+}
+
+// isCommentID reports whether id is safe to use in a page selector.
+func isCommentID(id string) bool {
+	return id != "" && strings.IndexFunc(id, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	}) == -1
 }
 
 // handleReplyComment 处理回复评论

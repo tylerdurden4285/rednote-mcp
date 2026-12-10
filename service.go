@@ -565,6 +565,16 @@ func (s *XiaohongshuService) ReplyCommentToFeed(ctx context.Context, feedID, xse
 	}, nil
 }
 
+// DeleteComment 删除自己的一条评论
+func (s *XiaohongshuService) DeleteComment(ctx context.Context, feedID, xsecToken, commentID string) error {
+	b := sharedBrowser()
+
+	page := b.NewPage()
+	defer page.Close()
+
+	return xiaohongshu.NewCommentFeedAction(page).DeleteComment(ctx, feedID, xsecToken, commentID)
+}
+
 // GetUnreadCount 获取通知未读数
 func (s *XiaohongshuService) GetUnreadCount(ctx context.Context) (*xiaohongshu.NotificationCount, error) {
 	b := sharedBrowser()

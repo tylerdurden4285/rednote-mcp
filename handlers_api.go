@@ -261,6 +261,24 @@ func (s *AppServer) replyCommentHandler(c *gin.Context) {
 	respondSuccess(c, result, result.Message)
 }
 
+// deleteCommentHandler 删除自己的一条评论
+func (s *AppServer) deleteCommentHandler(c *gin.Context) {
+	var req DeleteCommentRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		respondError(c, http.StatusBadRequest, "INVALID_REQUEST",
+			"请求参数错误", err.Error())
+		return
+	}
+
+	if err := s.xiaohongshuService.DeleteComment(c.Request.Context(), req.FeedID, req.XsecToken, req.CommentID); err != nil {
+		respondError(c, http.StatusInternalServerError, "DELETE_COMMENT_FAILED",
+			"删除评论失败", err.Error())
+		return
+	}
+
+	respondSuccess(c, gin.H{"feed_id": req.FeedID, "comment_id": req.CommentID}, "评论已删除")
+}
+
 // likeFeedHandler 点赞/取消点赞
 func (s *AppServer) likeFeedHandler(c *gin.Context) {
 	var req LikeFeedRequest

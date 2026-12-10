@@ -97,6 +97,13 @@ type ReplyCommentArgs struct {
 	Content   string `json:"content" jsonschema:"回复内容"`
 }
 
+// DeleteCommentArgs 删除评论的参数
+type DeleteCommentArgs struct {
+	FeedID    string `json:"feed_id" jsonschema:"小红书笔记ID，从Feed列表获取"`
+	XsecToken string `json:"xsec_token" jsonschema:"访问令牌，从Feed列表的xsecToken字段获取"`
+	CommentID string `json:"comment_id" jsonschema:"要删除的评论ID，从评论列表获取"`
+}
+
 // LikeFeedArgs 点赞参数
 type LikeFeedArgs struct {
 	FeedID    string `json:"feed_id" jsonschema:"小红书笔记ID，从Feed列表获取"`
@@ -452,6 +459,22 @@ func registerTools(server *mcp.Server, appServer *AppServer) {
 		}),
 	)
 
+	// 删除评论
+	mcp.AddTool(server,
+		&mcp.Tool{
+			Name:        "delete_comment",
+			Description: "删除自己的一条评论（网页端不支持编辑评论）。Delete one of your own comments; comments cannot be edited.",
+			Annotations: &mcp.ToolAnnotations{
+				Title:           "Delete Comment",
+				DestructiveHint: boolPtr(true),
+			},
+		},
+		withPanicRecovery("delete_comment", func(ctx context.Context, req *mcp.CallToolRequest, args DeleteCommentArgs) (*mcp.CallToolResult, any, error) {
+			result := appServer.handleDeleteComment(ctx, args)
+			return convertToMCPResult(result), nil, nil
+		}),
+	)
+
 	// 工具 11: 发布视频（仅本地文件）
 	mcp.AddTool(server,
 		&mcp.Tool{
@@ -672,7 +695,7 @@ func registerTools(server *mcp.Server, appServer *AppServer) {
 		}),
 	)
 
-	logrus.Infof("Registered %d MCP tools", 23)
+	logrus.Infof("Registered %d MCP tools", 24)
 }
 
 // convertToMCPResult 将自定义的 MCPToolResult 转换为官方 SDK 的格式

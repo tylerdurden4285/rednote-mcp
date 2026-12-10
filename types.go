@@ -88,6 +88,13 @@ type ReplyCommentRequest struct {
 	Content   string `json:"content" binding:"required"`
 }
 
+// DeleteCommentRequest 删除评论请求
+type DeleteCommentRequest struct {
+	FeedID    string `json:"feed_id" binding:"required"`
+	XsecToken string `json:"xsec_token" binding:"required"`
+	CommentID string `json:"comment_id" binding:"required,alphanum"`
+}
+
 // ReplyCommentResponse 回复评论响应
 type ReplyCommentResponse struct {
 	FeedID          string `json:"feed_id"`
