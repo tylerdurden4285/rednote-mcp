@@ -1,0 +1,3 @@
+[[IgnoredVulns]]
+id = "GO-2026-5932"
+reason = "Applies only to golang.org/x/crypto/openpgp, which this project does not import."
