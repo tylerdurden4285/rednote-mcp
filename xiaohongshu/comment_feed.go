@@ -22,6 +22,12 @@ func NewCommentFeedAction(page *rod.Page) *CommentFeedAction {
 
 // PostComment 发表评论到 Feed
 func (f *CommentFeedAction) PostComment(ctx context.Context, feedID, xsecToken, content string) error {
+	return withDebugFiles(f.page, func() error {
+		return f.postComment(ctx, feedID, xsecToken, content)
+	})
+}
+
+func (f *CommentFeedAction) postComment(ctx context.Context, feedID, xsecToken, content string) error {
 	// 不使用 Context(ctx)，避免继承外部 context 的超时
 	page := f.page.Timeout(60 * time.Second)
 

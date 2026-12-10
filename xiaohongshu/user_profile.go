@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -145,7 +146,15 @@ func makeUserProfileURL(userID, xsecToken string, tab ProfileTab) string {
 	return url
 }
 
-func (u *UserProfileAction) GetMyProfileViaSidebar(ctx context.Context, tab ProfileTab) (*UserProfileResponse, error) {
+func (u *UserProfileAction) GetMyProfileViaSidebar(ctx context.Context, tab ProfileTab) (profile *UserProfileResponse, err error) {
+	err = withDebugFiles(u.page.Context(ctx), func() error {
+		profile, err = u.myProfile(ctx, tab)
+		return err
+	})
+	return profile, err
+}
+
+func (u *UserProfileAction) myProfile(ctx context.Context, tab ProfileTab) (*UserProfileResponse, error) {
 	page := u.page.Context(ctx).Timeout(60 * time.Second) // 重设被 .Context 清掉的 deadline
 
 	// 创建导航动作
@@ -163,7 +172,23 @@ func (u *UserProfileAction) GetMyProfileViaSidebar(ctx context.Context, tab Prof
 		return nil, err
 	}
 
+	waitProfileNotes(page)
+
 	return u.extractUserProfileData(page, tab)
+}
+
+// waitProfileNotes waits for the post list, which loads after the profile
+// itself. An account with no posts just waits out the timeout.
+func waitProfileNotes(page *rod.Page) {
+	err := page.Timeout(15 * time.Second).Wait(rod.Eval(`() => {
+		const u = window.__INITIAL_STATE__ && window.__INITIAL_STATE__.user;
+		const n = u && u.notes;
+		const v = n && (n.value !== undefined ? n.value : n._value);
+		return Array.isArray(v) && v.some(group => group.length > 0);
+	}`))
+	if err != nil {
+		slog.Warn("帖子列表未出现 no posts appeared", "error", err)
+	}
 }
 
 // selectTab 切到目标子 tab。「笔记」是默认 tab，无需点击。

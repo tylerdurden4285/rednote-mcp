@@ -16,7 +16,7 @@ import (
 
 const maxTraceLines = 200
 
-// publishTrace records uploads and failed requests while a post is published,
+// publishTrace records uploads and failed requests during a browser action,
 // so a failure can be diagnosed. Query strings and headers are never kept.
 type publishTrace struct {
 	mu    sync.Mutex
@@ -96,6 +96,24 @@ func (t *publishTrace) save(page *rod.Page) string {
 	if err != nil {
 		slog.Warn("无法保存截图", "error", err)
 	}
-	slog.Info("发布失败，调试信息已保存", "path", base)
+	slog.Info("操作失败，调试信息已保存", "path", base)
 	return base
+}
+
+// withDebugFiles runs a browser action and, if it fails or panics, saves a
+// screenshot and request log and names them in the error.
+func withDebugFiles(page *rod.Page, action func() error) error {
+	trace := startPublishTrace(page)
+	defer trace.stop()
+
+	var err error
+	if panicked := rod.Try(func() { err = action() }); panicked != nil {
+		err = panicked
+	}
+	if err != nil {
+		if base := trace.save(page); base != "" {
+			err = fmt.Errorf("%w（调试文件 debug files: %s.png / .log）", err, base)
+		}
+	}
+	return err
 }
