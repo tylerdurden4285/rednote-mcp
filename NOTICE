@@ -1,0 +1,12 @@
+This project is a modified version of xiaohongshu-mcp by xpzouying and contributors
+(https://github.com/xpzouying/xiaohongshu-mcp), licensed under the Apache License 2.0
+(see LICENSE).
+
+Changes in this version:
+- List/search, edit and delete your own posts (MCP tools and HTTP endpoints).
+- Configurable creator site for accounts outside mainland China.
+- More tolerant publishing on slow connections.
+- Browser launch limit.
+- Server listens on 127.0.0.1 only by default and rejects cross-site requests.
+- Session file is readable by its owner only.
+- Upstream documentation, media, deployment files and release automation removed.
