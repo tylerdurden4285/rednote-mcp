@@ -115,6 +115,7 @@ Visibility values: `公开可见` (everyone, the default), `仅自己可见` (on
 - Edit and delete find a post by its **exact title**, and refuse if two posts share it.
 - Editing the text **replaces all of it**. Hashtags typed this way may stay plain text.
 - Requests are slow (often 10–60 seconds, longer for publishing) because a real browser is doing the work.
+- If publishing a picture post fails, a screenshot and a network log are saved in the `rednote-debug` folder of your temp directory, and the error message gives their paths so your AI assistant can read them. The screenshot shows your account name, so check it before sharing.
 - The browser can start at most 3 times per hour, to stop retry loops from getting your account flagged. `XHS_ALLOW_LAUNCH=1` lifts this; set it when starting the server.
 
 ## Do I need a VPN?

@@ -46,6 +46,8 @@ const (
 	topicItemTimeout      = 5 * time.Second
 	topicItemPollInterval = 200 * time.Millisecond
 	topicClickAttempts    = 3
+	// 点击后等话题写进编辑器；走代理时 1 秒不够
+	topicInsertTimeout = 10 * time.Second
 
 	// maxAtUsers 单篇最多 @ 的人数，超出截断，避免被判成刷量
 	maxAtUsers = 10
@@ -75,16 +77,28 @@ func NewPublishImageAction(page *rod.Page) (*PublishAction, error) {
 	return newPublishAction(page, "上传图文")
 }
 
-func (p *PublishAction) Publish(ctx context.Context, content PublishImageContent) error {
+func (p *PublishAction) Publish(ctx context.Context, content PublishImageContent) (err error) {
 	if len(content.ImagePaths) == 0 {
 		return errors.New("图片不能为空")
 	}
 
 	page := p.page.Context(ctx).Timeout(300 * time.Second)
 
+	trace := startPublishTrace(p.page.Context(ctx))
+	defer func() {
+		if err != nil {
+			if base := trace.save(p.page.Context(ctx)); base != "" {
+				err = errors.Wrapf(err, "调试文件 debug files: %s.png (screenshot), %s.log (network)", base, base)
+			}
+		}
+		trace.stop()
+	}()
+
 	if err := uploadImages(page, content.ImagePaths); err != nil {
 		return errors.Wrap(err, "小红书上传图片失败")
 	}
+
+	rejectCookieBanner(page)
 
 	tags := content.Tags
 	if len(tags) >= 10 {
@@ -140,6 +154,21 @@ func dismissPopCover(page *rod.Page) {
 	if err := elem.Remove(); err != nil {
 		logrus.Warnf("移除浮层失败: %v", err)
 	}
+}
+
+// rejectCookieBanner 关掉右下角的 Cookie 弹窗：它会盖住话题联想列表，导致点击超时。
+// 只点“拒绝可选 Cookie”；没有弹窗时什么都不做。
+func rejectCookieBanner(page *rod.Page) {
+	buttons, err := page.ElementsX(`//*[normalize-space(text())="拒绝可选 Cookie"]`)
+	if err != nil || len(buttons) == 0 {
+		return
+	}
+	if err := humanize.Click(buttons[0]); err != nil {
+		logrus.Warnf("关闭 Cookie 弹窗失败: %v", err)
+		return
+	}
+	logrus.Info("已关闭 Cookie 弹窗（拒绝可选 Cookie）")
+	time.Sleep(time.Second)
 }
 
 func clickEmptyPosition(page *rod.Page) {
@@ -1188,7 +1217,7 @@ func inputTag(ctx context.Context, contentElem *rod.Element, tag string) error {
 
 // 候选行可能原位改名。确认编辑器实际追加的话题后才能继续发布。
 func verifyInsertedTopic(editor *rod.Element, previous int, tag string) error {
-	wait := editor.Timeout(time.Second)
+	wait := editor.Timeout(topicInsertTimeout)
 	defer wait.CancelTimeout()
 	var node *rod.Element
 	for {
