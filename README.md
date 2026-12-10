@@ -32,7 +32,7 @@ go build -o bin/rednote-login ./cmd/creatorlogin
 # Where your login is saved. Treat this file like a password.
 export COOKIES_PATH="$HOME/.local/share/rednote-mcp/cookies.json"
 
-# Outside mainland China:
+# Outside mainland China (posting, comments and search then use rednote.com):
 export XHS_CREATOR_HOST=creator.rednote.com
 # In mainland China, leave XHS_CREATOR_HOST unset.
 ```

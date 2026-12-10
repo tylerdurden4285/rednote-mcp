@@ -33,6 +33,15 @@ func CreatorHost() string {
 	return "creator.xiaohongshu.com"
 }
 
+// siteURL returns the main website that matches the creator site: accounts on
+// creator.rednote.com are not logged in on www.xiaohongshu.com.
+func siteURL() string {
+	if strings.HasSuffix(CreatorHost(), "rednote.com") {
+		return "https://www.rednote.com"
+	}
+	return "https://www.xiaohongshu.com"
+}
+
 // isRedNoteHost reports whether host belongs to the Chinese or international site.
 func isRedNoteHost(host string) bool {
 	for _, d := range []string{"xiaohongshu.com", "rednote.com"} {
