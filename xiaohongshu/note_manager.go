@@ -169,10 +169,13 @@ func replaceText(ctx context.Context, page *rod.Page, elem *rod.Element, text st
 	return humanize.Type(ctx, elem, text)
 }
 
-// Edit 修改标题完全一致且唯一的笔记的标题和正文。newTitle/newContent 为空则不改。
-func (a *NoteManagerAction) Edit(ctx context.Context, title, newTitle, newContent string) (*NoteManageResult, error) {
-	if newTitle == "" && newContent == "" {
-		return nil, fmt.Errorf("new_title 和 new_content 至少要给一个")
+// Edit 修改标题完全一致且唯一的笔记的标题、正文和可见范围。空参数表示不改。
+func (a *NoteManagerAction) Edit(ctx context.Context, title, newTitle, newContent, visibility string) (*NoteManageResult, error) {
+	if newTitle == "" && newContent == "" && visibility == "" {
+		return nil, fmt.Errorf("new_title、new_content、visibility 至少要给一个")
+	}
+	if visibility != "" && !validVisibility(visibility) {
+		return nil, fmt.Errorf("不支持的可见范围: %s，支持: 公开可见、仅自己可见、仅互关好友可见", visibility)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 150*time.Second)
 	defer cancel()
@@ -227,6 +230,11 @@ func (a *NoteManagerAction) Edit(ctx context.Context, title, newTitle, newConten
 			return nil, fmt.Errorf("修改正文失败: %w", err)
 		}
 		if err := checkContentMaxLength(page); err != nil {
+			return nil, err
+		}
+	}
+	if visibility != "" {
+		if err := selectVisibility(page, visibility); err != nil {
 			return nil, err
 		}
 	}

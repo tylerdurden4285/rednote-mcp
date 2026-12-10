@@ -1456,11 +1456,18 @@ func setVisibility(page *rod.Page, visibility string) error {
 		return nil
 	}
 
-	supported := map[string]bool{"仅自己可见": true, "仅互关好友可见": true}
-	if !supported[visibility] {
+	if !validVisibility(visibility) {
 		return errors.Errorf("不支持的可见范围: %s，支持: 公开可见、仅自己可见、仅互关好友可见", visibility)
 	}
+	return selectVisibility(page, visibility)
+}
 
+func validVisibility(v string) bool {
+	return v == "公开可见" || v == "仅自己可见" || v == "仅互关好友可见"
+}
+
+// selectVisibility 在下拉框里选中指定的可见范围。编辑页需要显式选择（包括公开可见）。
+func selectVisibility(page *rod.Page, visibility string) error {
 	dropdown, err := page.Element("div.permission-card-wrapper div.d-select-content")
 	if err != nil {
 		return errors.Wrap(err, "查找可见范围下拉框失败")

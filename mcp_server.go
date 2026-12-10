@@ -137,6 +137,7 @@ type EditNoteArgs struct {
 	Title      string `json:"title" jsonschema:"要编辑的笔记当前标题，需与笔记管理页上的标题完全一致"`
 	NewTitle   string `json:"new_title,omitempty" jsonschema:"新标题（可选）"`
 	NewContent string `json:"new_content,omitempty" jsonschema:"新正文（可选），会整体替换原正文"`
+	Visibility string `json:"visibility,omitempty" jsonschema:"可见范围（可选）：公开可见、仅自己可见、仅互关好友可见"`
 }
 
 // ListMyNotesArgs 搜索自己笔记的参数
@@ -649,11 +650,11 @@ func registerTools(server *mcp.Server, appServer *AppServer) {
 	mcp.AddTool(server,
 		&mcp.Tool{
 			Name:        "edit_note",
-			Description: "修改自己的一篇笔记的标题和正文。按旧标题完全匹配，必须恰好一篇。new_title、new_content 至少给一个；正文会整体替换。",
+			Description: "修改自己的一篇笔记的标题、正文或可见范围。按旧标题完全匹配，必须恰好一篇。new_title、new_content、visibility 至少给一个；正文会整体替换。",
 			Annotations: &mcp.ToolAnnotations{Title: "Edit Note"},
 		},
 		withPanicRecovery("edit_note", func(ctx context.Context, req *mcp.CallToolRequest, args EditNoteArgs) (*mcp.CallToolResult, any, error) {
-			res, err := appServer.xiaohongshuService.EditNote(ctx, args.Title, args.NewTitle, args.NewContent)
+			res, err := appServer.xiaohongshuService.EditNote(ctx, args.Title, args.NewTitle, args.NewContent, args.Visibility)
 			return convertToMCPResult(manageResult(res, err, "编辑笔记")), nil, nil
 		}),
 	)

@@ -329,19 +329,20 @@ func (s *AppServer) editNoteHandler(c *gin.Context) {
 		Title      string `json:"title" binding:"required"`
 		NewTitle   string `json:"new_title"`
 		NewContent string `json:"new_content"`
+		Visibility string `json:"visibility"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		respondError(c, http.StatusBadRequest, "INVALID_REQUEST",
 			"请求参数错误", err.Error())
 		return
 	}
-	if req.NewTitle == "" && req.NewContent == "" {
+	if req.NewTitle == "" && req.NewContent == "" && req.Visibility == "" {
 		respondError(c, http.StatusBadRequest, "INVALID_REQUEST",
-			"请求参数错误", "new_title 和 new_content 至少要给一个")
+			"请求参数错误", "new_title、new_content、visibility 至少要给一个")
 		return
 	}
 
-	result, err := s.xiaohongshuService.EditNote(c.Request.Context(), req.Title, req.NewTitle, req.NewContent)
+	result, err := s.xiaohongshuService.EditNote(c.Request.Context(), req.Title, req.NewTitle, req.NewContent, req.Visibility)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, "EDIT_NOTE_FAILED",
 			"编辑笔记失败", err.Error())

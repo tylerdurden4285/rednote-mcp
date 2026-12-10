@@ -707,9 +707,9 @@ func (s *XiaohongshuService) ListMyNotes(ctx context.Context, keyword string) ([
 }
 
 // EditNote 修改标题唯一匹配的笔记
-func (s *XiaohongshuService) EditNote(ctx context.Context, title, newTitle, newContent string) (*xiaohongshu.NoteManageResult, error) {
+func (s *XiaohongshuService) EditNote(ctx context.Context, title, newTitle, newContent, visibility string) (*xiaohongshu.NoteManageResult, error) {
 	b := sharedBrowser()
 	page := b.NewPage()
 	defer page.Close()
-	return xiaohongshu.NewNoteManagerAction(page).Edit(ctx, title, newTitle, newContent)
+	return xiaohongshu.NewNoteManagerAction(page).Edit(ctx, title, newTitle, newContent, visibility)
 }
