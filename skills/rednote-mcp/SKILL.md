@@ -5,6 +5,8 @@ description: Use when asked to publish, find, edit or delete RedNote (小红书 
 
 # rednote-mcp
 
+中文版：[SKILL.zh.md](SKILL.zh.md)
+
 Operates the user's real RedNote account through a local server at `http://127.0.0.1:18060` (MCP at `/mcp`). Building and settings are in the repository's `README.md`.
 
 ## Rules
@@ -38,7 +40,8 @@ HTTP requests take the same field names as JSON.
 ## Publishing
 - `title`: about 20 characters at most.
 - `images`: at least one, as full local paths or URLs.
-- `visibility`: `公开可见` (everyone, the default), `仅自己可见` (only the author), `仅互关好友可见` (mutual friends). Say which one you will use before publishing.
+- `visibility`: `公开可见` (everyone, the default), `仅自己可见` (only the author), `仅互关好友可见` (mutual friends).
+- If the user has not said who can see the post, ask before publishing, in these words: "Should I post it so only you can see it (private), or so everyone can see it (public)?" Never pick private for a real post on your own.
 - Put hashtags in `tags`, not in `content`.
 
 ## Comments

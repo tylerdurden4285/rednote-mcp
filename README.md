@@ -80,7 +80,7 @@ Many other apps take a JSON entry like this (key names differ a little between a
 
 Then ask for what you want, for example "find my posts about cats" or "publish this photo, visible only to me". Some tool descriptions are in Chinese.
 
-Give the agent the skill in [skills/rednote-mcp](skills/rednote-mcp/SKILL.md), which covers the tools, the steps and the safety rules. If your agent supports skills, copy that folder into its skills directory, for example:
+Give the agent the skill in [skills/rednote-mcp](skills/rednote-mcp/SKILL.md), which covers the tools, the steps and the safety rules ([中文版](skills/rednote-mcp/SKILL.zh.md)). If your agent supports skills, copy that folder into its skills directory, for example:
 
 ```bash
 cp -r skills/rednote-mcp ~/.claude/skills/
