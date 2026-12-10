@@ -1,6 +1,6 @@
 # rednote-mcp
 
-Manage your own RedNote (小红书 / Xiaohongshu) posts from your computer: publish, find, edit and delete them.
+Manage your own RedNote (小红书 / Xiaohongshu) posts from your computer: publish, find, edit and delete them, and post or delete comments.
 
 It runs a small server on your machine that drives a real browser, logged in as you. You can use it two ways:
 
@@ -93,6 +93,10 @@ So far this has been tried from Claude Code and with plain HTTP requests only.
 | Publish a photo post | `POST /api/v1/publish` |
 | Edit a post | `POST /api/v1/notes/edit` |
 | Delete a post | `POST /api/v1/notes/delete` |
+| Get your profile and posts, with each post's `id` and `xsecToken` | `GET /api/v1/user/me` |
+| Read a post and its comments | `POST /api/v1/feeds/detail` |
+| Comment on a post | `POST /api/v1/feeds/comment` |
+| Delete your comment | `POST /api/v1/feeds/comment/delete` |
 
 ```bash
 # Publish, visible only to you
@@ -106,6 +110,14 @@ curl -X POST http://127.0.0.1:18060/api/v1/notes/edit -H 'Content-Type: applicat
 # Delete (cannot be undone)
 curl -X POST http://127.0.0.1:18060/api/v1/notes/delete -H 'Content-Type: application/json' \
   -d '{"title":"hello again"}'
+
+# Comment on a post
+curl -X POST http://127.0.0.1:18060/api/v1/feeds/comment -H 'Content-Type: application/json' \
+  -d '{"feed_id":"POST_ID","xsec_token":"TOKEN","content":"nice"}'
+
+# Delete your comment (cannot be undone)
+curl -X POST http://127.0.0.1:18060/api/v1/feeds/comment/delete -H 'Content-Type: application/json' \
+  -d '{"feed_id":"POST_ID","xsec_token":"TOKEN","comment_id":"COMMENT_ID"}'
 ```
 
 Visibility values: `公开可见` (everyone, the default), `仅自己可见` (only you), `仅互关好友可见` (mutual friends).
@@ -114,6 +126,8 @@ Visibility values: `公开可见` (everyone, the default), `仅自己可见` (on
 
 - Edit and delete find a post by its **exact title**, and refuse if two posts share it.
 - To change who can see a post, send `visibility` to the edit request, for example `{"title":"hello","visibility":"公开可见"}`.
+- AI assistants use the `post_comment_to_feed` and `delete_comment` tools for comments.
+- Comments cannot be edited, because the RedNote website has no option for it. Delete the comment and post a new one.
 - Editing the text **replaces all of it**. Hashtags typed this way may stay plain text.
 - Requests are slow (often 10–60 seconds, longer for publishing) because a real browser is doing the work.
 - If publishing a picture post fails, a screenshot and a network log are saved in the `rednote-debug` folder of your temp directory, and the error message gives their paths so your AI assistant can read them. The screenshot shows your account name, so check it before sharing.
@@ -146,9 +160,9 @@ export XHS_PROXY=socks5://127.0.0.1:1080
 
 ## Status
 
-Checked against a real account on the international site: login status, publish photo post, list/search own posts, edit, delete, own profile, notifications, home feed, post detail, user profile.
+Checked against a real account on the international site: login status, publish photo post, list/search own posts, edit, delete, post and delete a comment (over HTTP), own profile, notifications, home feed, post detail, user profile.
 
-Not checked: video publishing, comments, replies, likes, favorites, logout, QR login through the API.
+Not checked: video publishing, replies, likes, favorites, logout, QR login through the API.
 
 Known problem: searching **other people's** posts (`search_feeds`, `/api/v1/feeds/search`) times out on the international site. Searching your own posts works.
 
