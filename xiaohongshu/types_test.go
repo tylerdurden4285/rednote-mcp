@@ -1,9 +1,11 @@
 package xiaohongshu
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // TestOnlyNotes 固定「搜索与列表只返回笔记」这条约束。
@@ -48,5 +50,40 @@ func TestOnlyNotes(t *testing.T) {
 
 		assert.NotNil(t, got, "返回空切片，避免调用方拿到 nil 再判空")
 		assert.Empty(t, got)
+	})
+}
+
+// TestCommentVoiceAndReplyFields 固定语音评论和回复关系的解析。
+//
+// 字段取自真机走查：语音评论的 content 为空，内容在 audioInfo 里（asrText 是
+// 平台自带的转写）；回复未全部展开时 subCommentHasMore 为 true。
+func TestCommentVoiceAndReplyFields(t *testing.T) {
+	raw := `{
+		"id": "c1", "content": "", "subCommentCount": "2", "subCommentHasMore": true,
+		"audioInfo": {"audioId": "a1", "duration": 4610, "asrText": "hello there",
+			"playInfo": {"url": "http://example.com/a.mp4"}},
+		"subComments": [{"id": "c2", "content": "well said",
+			"targetComment": {"id": "c1", "userInfo": {"userId": "u1", "nickname": "Mandy"}}}]
+	}`
+
+	var c Comment
+	require.NoError(t, json.Unmarshal([]byte(raw), &c))
+
+	require.NotNil(t, c.AudioInfo, "语音评论必须带出 audioInfo，否则看起来像空评论")
+	assert.Equal(t, "hello there", c.AudioInfo.AsrText)
+	assert.Equal(t, 4610, c.AudioInfo.Duration)
+	assert.Equal(t, "http://example.com/a.mp4", c.AudioInfo.PlayInfo.URL)
+	assert.True(t, c.SubCommentHasMore)
+
+	require.Len(t, c.SubComments, 1)
+	require.NotNil(t, c.SubComments[0].TargetComment)
+	assert.Equal(t, "c1", c.SubComments[0].TargetComment.ID)
+	assert.Equal(t, "Mandy", c.SubComments[0].TargetComment.UserInfo.Nickname)
+
+	t.Run("文字评论不输出空的语音字段", func(t *testing.T) {
+		out, err := json.Marshal(Comment{ID: "c3", Content: "hi"})
+		require.NoError(t, err)
+		assert.NotContains(t, string(out), "audioInfo")
+		assert.NotContains(t, string(out), "targetComment")
 	})
 }

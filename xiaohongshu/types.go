@@ -266,6 +266,29 @@ type Comment struct {
 	SubCommentCount string    `json:"subCommentCount"`
 	SubComments     []Comment `json:"subComments"`
 	ShowTags        []string  `json:"showTags"`
+
+	// SubCommentHasMore 为 true 表示还有回复没展开，SubComments 不全。
+	SubCommentHasMore bool `json:"subCommentHasMore,omitempty"`
+	// AudioInfo 语音评论才有，此时 Content 为空。
+	AudioInfo *CommentAudio `json:"audioInfo,omitempty"`
+	// TargetComment 回复才有，指向被回复的那条评论。
+	TargetComment *CommentTarget `json:"targetComment,omitempty"`
+}
+
+// CommentAudio 语音评论，按页面 audioInfo 原样映射。
+type CommentAudio struct {
+	AudioID  string `json:"audioId"`
+	Duration int    `json:"duration"` // 毫秒
+	AsrText  string `json:"asrText"`  // 平台自带的语音转写，可能有错字
+	PlayInfo struct {
+		URL string `json:"url"`
+	} `json:"playInfo"`
+}
+
+// CommentTarget 被回复的评论。
+type CommentTarget struct {
+	ID       string `json:"id"`
+	UserInfo User   `json:"userInfo"`
 }
 
 // UserProfileResponse 用户详情页完整响应
