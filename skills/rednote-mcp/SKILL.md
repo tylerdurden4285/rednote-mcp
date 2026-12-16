@@ -15,7 +15,7 @@ Operates the user's real RedNote account through a local server at `http://127.0
 3. Test posts use visibility `仅自己可见` (only the author). Remove only what you created.
 4. Never print, copy or commit the saved login file (`COOKIES_PATH`) or QR images.
 5. If a call fails twice the same way, stop and tell the user. Retry loops can get the account restricted.
-6. Set `XHS_ALLOW_LAUNCH=1` (lifts the 3 browser starts per hour limit) only with the user's approval.
+6. Set `XHS_ALLOW_LAUNCH=1` (lifts the 6 browser starts per hour limit) only with the user's approval.
 7. Keep the server on `127.0.0.1`.
 
 ## Start

@@ -59,7 +59,7 @@ func quietFlags() map[string]string {
 // Launch limit: at most maxLaunches browser starts per launchWindow across
 // the server and the login helpers. Set XHS_ALLOW_LAUNCH=1 to override.
 const (
-	maxLaunches  = 3
+	maxLaunches  = 6
 	launchWindow = time.Hour
 )
 
