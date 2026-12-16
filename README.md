@@ -156,6 +156,7 @@ export XHS_PROXY=socks5://127.0.0.1:1080
 | `COOKIES_PATH` | Saved login file | `cookies.json` in the current folder |
 | `XHS_CREATOR_HOST` | `creator.rednote.com` outside mainland China | `creator.xiaohongshu.com` |
 | `XHS_PROXY` | Proxy for the browser | none |
+| `XHS_IDLE_MINUTES` | The server stops itself after this many minutes without a request; `0` keeps it running | `30` |
 | `AUTH_TOKEN` or `-token` | Require `Authorization: Bearer <token>` | off |
 | `-port` | Listen address | `127.0.0.1:18060` |
 | `-headless=false` | Show the browser window | hidden |

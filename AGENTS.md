@@ -22,6 +22,7 @@ Setup, settings and endpoints are in [README.md](README.md). These rules apply w
 - A VPN is optional. If one is used, login and server must go through the same country. Ask the user; do not pick one for them.
 
 ## Behaviour to expect
+- The server stops itself after 30 minutes without a request (`XHS_IDLE_MINUTES`). A running call is never cut off. If a call is refused, start the server again.
 - A call can take minutes and your client may time out first. Check the server log and `list_my_notes` before retrying, or you may publish twice.
 - New posts show as under review (`审核中`) for a while; they can still be edited and deleted.
 - `edit_note` replaces the whole body.

@@ -20,6 +20,7 @@ type AppServer struct {
 	router             *gin.Engine
 	httpServer         *http.Server
 	authToken          string
+	idle               *idleTracker
 }
 
 // NewAppServer 创建新的应用服务器实例
@@ -27,6 +28,7 @@ func NewAppServer(xiaohongshuService *XiaohongshuService, authToken string) *App
 	appServer := &AppServer{
 		xiaohongshuService: xiaohongshuService,
 		authToken:          authToken,
+		idle:               newIdleTracker(time.Now()),
 	}
 
 	// 初始化 MCP Server（需要在创建 appServer 之后，因为工具注册需要访问 appServer）
@@ -56,6 +58,10 @@ func (s *AppServer) Start(port string) error {
 	// 等待中断信号
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	if timeout := idleTimeoutFromEnv(); timeout > 0 {
+		logrus.Infof("idle shutdown after %s without requests", timeout)
+		go watchIdle(s.idle, timeout, func() { quit <- syscall.SIGTERM })
+	}
 	<-quit
 
 	logrus.Infof("正在关闭服务器...")

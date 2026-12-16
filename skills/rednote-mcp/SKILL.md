@@ -52,6 +52,7 @@ HTTP requests take the same field names as JSON.
 5. When a comment has fewer `subComments` than its `subCommentCount`, replies are missing. Read again with `load_all_comments` and `click_more_replies` both true.
 
 ## Limits
+- The server stops itself after 30 minutes without a request (`XHS_IDLE_MINUTES`; `0` keeps it running). If a call is refused, start the server again.
 - Edit and delete need the exact title and exactly one matching post.
 - Editing the text replaces all of it.
 - Calls take 10 seconds to several minutes. If a publish or comment times out, check whether it appeared before sending again.
