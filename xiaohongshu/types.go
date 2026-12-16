@@ -267,6 +267,8 @@ type Comment struct {
 	SubComments     []Comment `json:"subComments"`
 	ShowTags        []string  `json:"showTags"`
 
+	// Pictures 图片评论才有，Content 可能为空。
+	Pictures []DetailImageInfo `json:"pictures,omitempty"`
 	// AudioInfo 语音评论才有，此时 Content 为空。
 	AudioInfo *CommentAudio `json:"audioInfo,omitempty"`
 	// TargetComment 回复才有，指向被回复的那条评论。

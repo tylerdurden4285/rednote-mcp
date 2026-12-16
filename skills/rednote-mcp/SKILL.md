@@ -48,8 +48,9 @@ HTTP requests take the same field names as JSON.
 1. Call `get_my_profile` and take the post's `id` (this is `feed_id`) and `xsecToken` (this is `xsec_token`).
 2. To delete, call `get_feed_detail` and take the comment's `id` (this is `comment_id`).
 3. Comments cannot be edited. To change one, ask the user, then delete it and post a new one.
-4. A voice comment has empty `content`. Read `audioInfo.asrText` (RedNote's transcript, which can contain mistakes) and say it was a voice comment.
-5. When a comment has fewer `subComments` than its `subCommentCount`, replies are missing. Read again with `load_all_comments` and `click_more_replies` both true.
+4. A picture comment has its images in `pictures`; download `urlDefault` to look at one.
+5. A voice comment has empty `content`. Read `audioInfo.asrText` (RedNote's transcript, which can contain mistakes) and say it was a voice comment.
+6. When a comment has fewer `subComments` than its `subCommentCount`, replies are missing. Read again with `load_all_comments` and `click_more_replies` both true.
 
 ## Limits
 - The server stops itself after 30 minutes without a request (`XHS_IDLE_MINUTES`; `0` keeps it running). If a call is refused, start the server again.

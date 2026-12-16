@@ -134,6 +134,7 @@ Visibility values: `公开可见` (everyone, the default), `仅自己可见` (on
 - To change who can see a post, send `visibility` to the edit request, for example `{"title":"hello","visibility":"公开可见"}`.
 - AI assistants use the `post_comment_to_feed` and `delete_comment` tools for comments.
 - Comments cannot be edited, because the RedNote website has no option for it. Delete the comment and post a new one.
+- A picture comment carries its images in `pictures` (`urlDefault`), and its `content` can be empty.
 - A voice comment has an empty `content`. Its `audioInfo` holds RedNote's own transcript (`asrText`, which can contain mistakes), the length in milliseconds and the audio link.
 - A post read returns only some replies. When a comment has fewer `subComments` than its `subCommentCount`, read again with `load_all_comments` and `comment_config.click_more_replies` both true.
 - Editing the text **replaces all of it**. Hashtags typed this way may stay plain text.
@@ -156,6 +157,7 @@ export XHS_PROXY=socks5://127.0.0.1:1080
 | `COOKIES_PATH` | Saved login file | `cookies.json` in the current folder |
 | `XHS_CREATOR_HOST` | `creator.rednote.com` outside mainland China | `creator.xiaohongshu.com` |
 | `XHS_PROXY` | Proxy for the browser | none |
+| `LISTEN_FDS` (set by systemd) | With a systemd socket unit on the port, the first request starts the server | none |
 | `XHS_IDLE_MINUTES` | The server stops itself after this many minutes without a request; `0` keeps it running | `30` |
 | `AUTH_TOKEN` or `-token` | Require `Authorization: Bearer <token>` | off |
 | `-port` | Listen address | `127.0.0.1:18060` |
@@ -169,9 +171,9 @@ export XHS_PROXY=socks5://127.0.0.1:1080
 
 ## Status
 
-Checked against a real account on the international site: login status, publish photo post, list/search own posts, edit, delete, post and delete a comment (over HTTP), own profile, notifications, home feed, post detail, user profile, like and unlike a post, like and unlike a comment from notifications, voice comments, downloading a video from its direct link.
+Checked against a real account on the international site: login status, publish photo post, list/search own posts, edit, delete, post and delete a comment (over HTTP), own profile, notifications, home feed, post detail, user profile, like and unlike a post, like and unlike a comment from notifications, voice and picture comments, starting on the first request through systemd, downloading a video from its direct link.
 
-Not checked: video publishing, replies, favorites, picture comments, logout, QR login through the API.
+Not checked: video publishing, replies, favorites, logout, QR login through the API.
 
 Known problem: searching **other people's** posts (`search_feeds`, `/api/v1/feeds/search`) times out on the international site. Searching your own posts works.
 

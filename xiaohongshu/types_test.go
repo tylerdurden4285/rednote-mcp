@@ -79,10 +79,20 @@ func TestCommentVoiceAndReplyFields(t *testing.T) {
 	assert.Equal(t, "c1", c.SubComments[0].TargetComment.ID)
 	assert.Equal(t, "Mandy", c.SubComments[0].TargetComment.UserInfo.Nickname)
 
+	t.Run("图片评论带出图片地址", func(t *testing.T) {
+		var pic Comment
+		require.NoError(t, json.Unmarshal([]byte(`{"id": "c4", "content": "",
+			"pictures": [{"width": 910, "height": 1415, "urlDefault": "http://example.com/d", "urlPre": "http://example.com/p"}]}`), &pic))
+		require.Len(t, pic.Pictures, 1)
+		assert.Equal(t, "http://example.com/d", pic.Pictures[0].URLDefault)
+		assert.Equal(t, 910, pic.Pictures[0].Width)
+	})
+
 	t.Run("文字评论不输出空的语音字段", func(t *testing.T) {
 		out, err := json.Marshal(Comment{ID: "c3", Content: "hi"})
 		require.NoError(t, err)
 		assert.NotContains(t, string(out), "audioInfo")
 		assert.NotContains(t, string(out), "targetComment")
+		assert.NotContains(t, string(out), "pictures")
 	})
 }

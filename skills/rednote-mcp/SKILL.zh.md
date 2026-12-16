@@ -43,8 +43,9 @@ HTTP 请求用 JSON 传同名字段。
 1. 调用 `get_my_profile`，取笔记的 `id`（即 `feed_id`）和 `xsecToken`（即 `xsec_token`）。
 2. 删除评论时，先调用 `get_feed_detail` 取评论的 `id`（即 `comment_id`）。
 3. 评论无法编辑。需要修改时，先征得用户同意，删除后重新发表。
-4. 语音评论的 `content` 为空。读取 `audioInfo.asrText`（平台自带的转写，可能有错字），并说明这是语音评论。
-5. 评论的 `subComments` 条数少于 `subCommentCount` 时回复不全，需把 `load_all_comments` 和 `click_more_replies` 都设为 true 再读一次。
+4. 图片评论的图片在 `pictures` 里，下载 `urlDefault` 即可查看。
+5. 语音评论的 `content` 为空。读取 `audioInfo.asrText`（平台自带的转写，可能有错字），并说明这是语音评论。
+6. 评论的 `subComments` 条数少于 `subCommentCount` 时回复不全，需把 `load_all_comments` 和 `click_more_replies` 都设为 true 再读一次。
 
 ## 限制
 - 服务器连续 30 分钟没有请求会自动退出（`XHS_IDLE_MINUTES`，设为 `0` 则一直运行）。调用被拒绝时重新启动服务器。
