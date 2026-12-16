@@ -168,9 +168,9 @@ export XHS_PROXY=socks5://127.0.0.1:1080
 
 ## Status
 
-Checked against a real account on the international site: login status, publish photo post, list/search own posts, edit, delete, post and delete a comment (over HTTP), own profile, notifications, home feed, post detail, user profile.
+Checked against a real account on the international site: login status, publish photo post, list/search own posts, edit, delete, post and delete a comment (over HTTP), own profile, notifications, home feed, post detail, user profile, like and unlike a post, like and unlike a comment from notifications, voice comments, downloading a video from its direct link.
 
-Not checked: video publishing, replies, likes, favorites, logout, QR login through the API.
+Not checked: video publishing, replies, favorites, picture comments, logout, QR login through the API.
 
 Known problem: searching **other people's** posts (`search_feeds`, `/api/v1/feeds/search`) times out on the international site. Searching your own posts works.
 
