@@ -46,10 +46,22 @@ func (s *AppServer) Start(port string) error {
 		Handler: s.router,
 	}
 
+	listener, err := systemdListener()
+	if err != nil {
+		return err
+	}
+
 	// 启动服务器的 goroutine
 	go func() {
-		logrus.Infof("启动 HTTP 服务器: %s", port)
-		if err := s.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		var err error
+		if listener != nil {
+			logrus.Infof("启动 HTTP 服务器: systemd socket %s", listener.Addr())
+			err = s.httpServer.Serve(listener)
+		} else {
+			logrus.Infof("启动 HTTP 服务器: %s", port)
+			err = s.httpServer.ListenAndServe()
+		}
+		if err != nil && err != http.ErrServerClosed {
 			logrus.Errorf("服务器启动失败: %v", err)
 			os.Exit(1)
 		}

@@ -57,3 +57,18 @@ func TestIdleTrackedSkipsHealthAndMCPStream(t *testing.T) {
 		}
 	}
 }
+
+func TestSystemdListenerOnlyWhenHandedASocket(t *testing.T) {
+	t.Setenv("LISTEN_PID", "")
+	t.Setenv("LISTEN_FDS", "")
+	if l, err := systemdListener(); l != nil || err != nil {
+		t.Fatalf("no socket handed over: got listener %v, err %v", l, err)
+	}
+
+	// A socket meant for another process must be ignored.
+	t.Setenv("LISTEN_PID", "1")
+	t.Setenv("LISTEN_FDS", "1")
+	if l, err := systemdListener(); l != nil || err != nil {
+		t.Fatalf("socket for another process: got listener %v, err %v", l, err)
+	}
+}
