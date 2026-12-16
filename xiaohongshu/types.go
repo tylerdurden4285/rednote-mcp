@@ -267,8 +267,6 @@ type Comment struct {
 	SubComments     []Comment `json:"subComments"`
 	ShowTags        []string  `json:"showTags"`
 
-	// SubCommentHasMore 为 true 表示还有回复没展开，SubComments 不全。
-	SubCommentHasMore bool `json:"subCommentHasMore,omitempty"`
 	// AudioInfo 语音评论才有，此时 Content 为空。
 	AudioInfo *CommentAudio `json:"audioInfo,omitempty"`
 	// TargetComment 回复才有，指向被回复的那条评论。

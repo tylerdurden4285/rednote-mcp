@@ -49,7 +49,7 @@ HTTP requests take the same field names as JSON.
 2. To delete, call `get_feed_detail` and take the comment's `id` (this is `comment_id`).
 3. Comments cannot be edited. To change one, ask the user, then delete it and post a new one.
 4. A voice comment has empty `content`. Read `audioInfo.asrText` (RedNote's transcript, which can contain mistakes) and say it was a voice comment.
-5. When a comment shows `subCommentHasMore: true`, replies are missing. Read again with `load_all_comments` and `click_more_replies` both true.
+5. When a comment has fewer `subComments` than its `subCommentCount`, replies are missing. Read again with `load_all_comments` and `click_more_replies` both true.
 
 ## Limits
 - Edit and delete need the exact title and exactly one matching post.

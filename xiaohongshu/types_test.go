@@ -56,10 +56,10 @@ func TestOnlyNotes(t *testing.T) {
 // TestCommentVoiceAndReplyFields 固定语音评论和回复关系的解析。
 //
 // 字段取自真机走查：语音评论的 content 为空，内容在 audioInfo 里（asrText 是
-// 平台自带的转写）；回复未全部展开时 subCommentHasMore 为 true。
+// 平台自带的转写）；回复带 targetComment 指向被回复的评论。
 func TestCommentVoiceAndReplyFields(t *testing.T) {
 	raw := `{
-		"id": "c1", "content": "", "subCommentCount": "2", "subCommentHasMore": true,
+		"id": "c1", "content": "", "subCommentCount": "2",
 		"audioInfo": {"audioId": "a1", "duration": 4610, "asrText": "hello there",
 			"playInfo": {"url": "http://example.com/a.mp4"}},
 		"subComments": [{"id": "c2", "content": "well said",
@@ -73,7 +73,6 @@ func TestCommentVoiceAndReplyFields(t *testing.T) {
 	assert.Equal(t, "hello there", c.AudioInfo.AsrText)
 	assert.Equal(t, 4610, c.AudioInfo.Duration)
 	assert.Equal(t, "http://example.com/a.mp4", c.AudioInfo.PlayInfo.URL)
-	assert.True(t, c.SubCommentHasMore)
 
 	require.Len(t, c.SubComments, 1)
 	require.NotNil(t, c.SubComments[0].TargetComment)

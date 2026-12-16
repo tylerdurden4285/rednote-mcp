@@ -44,7 +44,7 @@ HTTP 请求用 JSON 传同名字段。
 2. 删除评论时，先调用 `get_feed_detail` 取评论的 `id`（即 `comment_id`）。
 3. 评论无法编辑。需要修改时，先征得用户同意，删除后重新发表。
 4. 语音评论的 `content` 为空。读取 `audioInfo.asrText`（平台自带的转写，可能有错字），并说明这是语音评论。
-5. 评论的 `subCommentHasMore` 为 `true` 时回复不全，需把 `load_all_comments` 和 `click_more_replies` 都设为 true 再读一次。
+5. 评论的 `subComments` 条数少于 `subCommentCount` 时回复不全，需把 `load_all_comments` 和 `click_more_replies` 都设为 true 再读一次。
 
 ## 限制
 - 编辑和删除需要准确的标题，且只能匹配到一篇笔记。
