@@ -25,6 +25,7 @@ Setup, settings and endpoints are in [README.md](README.md). These rules apply w
 - The server stops itself after 30 minutes without a request (`XHS_IDLE_MINUTES`). A running call is never cut off. If a call is refused, start the server again.
 - A call can take minutes and your client may time out first. Check the server log and `list_my_notes` before retrying, or you may publish twice.
 - New posts show as under review (`审核中`) for a while; they can still be edited and deleted.
+- Before switching the publish tab and uploading, the server closes the cookie popup (or removes it) and any full-screen grey mask, then checks the upload box really takes pictures. A wrong upload box fails at once instead of waiting 180 seconds.
 - `edit_note` replaces the whole body.
 - `search_feeds` (other people's posts) is known to time out. Use `list_my_notes` for the user's own posts.
 - To see what the browser is doing, restart the server with `-headless=false`.

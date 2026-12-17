@@ -157,18 +157,9 @@ func dismissPopCover(page *rod.Page) {
 }
 
 // rejectCookieBanner 关掉右下角的 Cookie 弹窗：它会盖住话题联想列表，导致点击超时。
-// 只点“拒绝可选 Cookie”；没有弹窗时什么都不做。
+// 只点“拒绝可选 Cookie”，点不动就摘掉弹窗；没有弹窗时什么都不做。
 func rejectCookieBanner(page *rod.Page) {
-	buttons, err := page.ElementsX(`//*[normalize-space(text())="拒绝可选 Cookie"]`)
-	if err != nil || len(buttons) == 0 {
-		return
-	}
-	if err := humanize.Click(buttons[0]); err != nil {
-		logrus.Warnf("关闭 Cookie 弹窗失败: %v", err)
-		return
-	}
-	logrus.Info("已关闭 Cookie 弹窗（拒绝可选 Cookie）")
-	time.Sleep(time.Second)
+	closeCookieBanner(page)
 }
 
 func clickEmptyPosition(page *rod.Page) {
@@ -190,6 +181,7 @@ func clickPublishTab(page *rod.Page, tabname string) error {
 	blockedAtLeastOnce := false
 	var blockedSince time.Time
 	reloads := 0
+	clearBlockingOverlays(page)
 	for ctx.Err() == nil {
 		tab, blocked, err := getTabElement(page, tabname)
 		switch {
@@ -201,6 +193,7 @@ func clickPublishTab(page *rod.Page, tabname string) error {
 				blockedSince = time.Now()
 			}
 			logrus.Info("发布 TAB 被遮挡，尝试关闭浮层")
+			clearBlockingOverlays(page)
 			dismissPopCover(page)
 			removeTabBlocker(tab)
 			// 页面在慢线路上可能卡在加载遮罩，遮挡超过 15 秒就重新加载页面，最多 3 次。
@@ -216,9 +209,16 @@ func clickPublishTab(page *rod.Page, tabname string) error {
 		case tab != nil:
 			err = humanize.Click(tab)
 			if err == nil {
-				return nil
+				// 点击成功不等于切换成功：弹窗或页面重渲染会让上传区停在原来的 TAB。
+				if waitPanelMatchesTab(page, tabname, 3*time.Second) {
+					return nil
+				}
+				logrus.Warnf("已点击发布 TAB %s，但上传区没有切换，关闭弹窗后重试", tabname)
+				clearBlockingOverlays(page)
+				break
 			}
 			logrus.Warnf("点击发布 TAB 失败: %v", err)
+			clearBlockingOverlays(page)
 		}
 
 		select {
@@ -295,10 +295,16 @@ func uploadImages(page *rod.Page, imagesPaths []string) error {
 	}
 
 	// 逐张上传：每张上传后等待预览出现，再上传下一张
+	clearBlockingOverlays(page)
 	for i, path := range validPaths {
 		uploadInput, err := findImageUploadInput(page, i == 0)
 		if err != nil {
 			return errors.Wrapf(err, "查找上传输入框失败(第%d张)", i+1)
+		}
+		// 输入框不收图片说明还停在视频 TAB，直接报错，不要白等 180 秒。
+		if accept, err := uploadInput.Attribute("accept"); err == nil && accept != nil &&
+			strings.TrimSpace(*accept) != "" && !acceptsImage(*accept) {
+			return errors.Errorf("上传入口不收图片(accept=%s)，发布页没有切到上传图文，可能被弹窗挡住", *accept)
 		}
 		if err := uploadInput.SetFiles([]string{path}); err != nil {
 			return errors.Wrapf(err, "上传第%d张图片失败", i+1)
