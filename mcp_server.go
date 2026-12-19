@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"runtime/debug"
+	"strings"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -204,6 +205,7 @@ func withPanicRecovery[T any](
 				}).Error("Tool handler panicked")
 
 				logrus.Errorf("Stack trace:\n%s", debug.Stack())
+				retireSharedBrowserOnTimeout(toolName, r)
 
 				result = &mcp.CallToolResult{
 					Content: []mcp.Content{
@@ -218,8 +220,27 @@ func withPanicRecovery[T any](
 			}
 		}()
 
-		return handler(ctx, req, args)
+		result, resp, err = handler(ctx, req, args)
+		retireSharedBrowserOnTimeout(toolName, toolFailure(result, err))
+		return result, resp, err
 	}
+}
+
+// toolFailure collects the failure text of a tool call, or nil if it worked.
+func toolFailure(result *mcp.CallToolResult, err error) any {
+	if err != nil {
+		return err
+	}
+	if result == nil || !result.IsError {
+		return nil
+	}
+	var text strings.Builder
+	for _, c := range result.Content {
+		if t, ok := c.(*mcp.TextContent); ok {
+			text.WriteString(t.Text)
+		}
+	}
+	return text.String()
 }
 
 // registerTools 注册所有 MCP 工具

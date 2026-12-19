@@ -27,6 +27,9 @@ func respondError(c *gin.Context, statusCode int, code, message string, details 
 		logrus.Errorf("%s %s %d", c.Request.Method, c.Request.URL.Path, statusCode)
 	}
 
+	if statusCode >= http.StatusInternalServerError {
+		retireSharedBrowserOnTimeout(c.Request.URL.Path, details)
+	}
 	c.JSON(statusCode, response)
 }
 
