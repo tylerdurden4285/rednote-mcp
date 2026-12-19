@@ -18,23 +18,38 @@ func NewLogin(page *rod.Page) *LoginAction {
 }
 
 func (a *LoginAction) CheckLoginStatus(ctx context.Context) (bool, error) {
-	// 加超时保护：只是查登录态的快速检查，不应无限挂（登录扫码的等待在 Login/WaitForLogin 里）
-	pp := a.page.Context(ctx).Timeout(30 * time.Second)
-	pp.MustNavigate(siteURL() + "/explore").MustWaitLoad()
+	// Waits for the logged-in mark or the login box, not for the whole page:
+	// through the VPN the full explore page takes 20-30 s to finish loading.
+	pp := a.page.Context(ctx).Timeout(60 * time.Second)
+	if err := pp.Navigate(siteURL() + "/explore"); err != nil {
+		return false, errors.Wrap(err, "open explore page failed")
+	}
 
-	time.Sleep(1 * time.Second)
-
-	exists, _, err := pp.Has(`.main-container .user .link-wrapper .channel`)
+	loggedIn := false
+	_, err := pp.Race().
+		Element(loggedInSelector).Handle(func(*rod.Element) error { loggedIn = true; return nil }).
+		Element(loginBoxSelector).
+		Do()
 	if err != nil {
 		return false, errors.Wrap(err, "check login status failed")
 	}
-
-	if !exists {
-		return false, errors.Wrap(err, "login status element not found")
+	if loggedIn {
+		return true, nil
 	}
 
-	return true, nil
+	// The login box can show for a moment before the page knows the session.
+	time.Sleep(3 * time.Second)
+	exists, _, err := pp.Has(loggedInSelector)
+	if err != nil {
+		return false, errors.Wrap(err, "check login status failed")
+	}
+	return exists, nil
 }
+
+const (
+	loggedInSelector = ".main-container .user .link-wrapper .channel"
+	loginBoxSelector = ".login-container"
+)
 
 // CurrentUser 当前登录用户的基础信息。
 type CurrentUser struct {
